@@ -210,7 +210,7 @@ def acha(w, i0, i1, anc):
     raise SystemExit(f"âncora não achada: {anc}")
 def monta(nome, voz, saida):
     bl = CENAS[nome]; mp3 = voz/f"{nome}.mp3"; tem = mp3.exists(); print(nome, "com voz" if tem else "sem voz")
-    w, fim = (whisper(bl, mp3) if tem else estimado(bl, .7 if nome == "C-V" else .2)); dur = max({"A-V": 30, "B-V": 25, "C-V": 25}[nome], round(fim+1.6, 1)); g = grupos(w)
+    w, fim = (whisper(bl, mp3) if tem else estimado(bl, .7 if nome == "C-V" else .2)); dur = round(fim+2, 1) if tem else max({"A-V": 30, "B-V": 25, "C-V": 25}[nome], round(fim+1.6, 1)); g = grupos(w)
     cor, i0, bls = [], 0, []
     for fala, cs, tit, ap in bl:
         i1 = i0+len(fala.split()); t0 = 0 if i0 == 0 else w[i0][1]-.12; bls.append([t0, tit, ap, i0, i1])
@@ -245,7 +245,7 @@ def monta(nome, voz, saida):
         enc.stdin.write(im.tobytes())
     at.fecha(); enc.stdin.close(); assert enc.wait() == 0, "ffmpeg"
     wav = BROLL/f"{nome}-trilha.wav"; trilha(dur, wav); alvo = saida/f"{nome}.mp4"
-    if tem: au = ["-i", str(mp3), "-filter_complex", "[2:a]aresample=44100,adelay=250:all=1,loudnorm=I=-15:TP=-1.5:LRA=11[vz];[1:a]volume=0.14[tr];[tr][vz]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9[a]"]
+    if tem: au = ["-i", str(mp3), "-filter_complex", "[2:a]aresample=44100,adelay=250:all=1,loudnorm=I=-15:TP=-1.5:LRA=11[vz];[1:a]volume=0.14[tr];[tr][vz]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9:level=0,volume=-1.4dB[a]"]
     else: au = ["-filter_complex", "[1:a]volume=0.5[a]"]
     subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(tmp),"-i",str(wav),*au,"-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-ar","44100","-b:a","160k","-t",str(dur),"-movflags","+faststart",str(alvo)], check=True)
     col = 7; lin = -(-len(folhas)//col); fo = Image.new("RGB", (col*280+10, lin*510+10), (40,40,40)); d = ImageDraw.Draw(fo)
