@@ -24,6 +24,7 @@ p{margin-bottom:2.5mm}.sm{font-size:10.5pt;color:var(--mu)}a{color:inherit}
 ol.m{list-style:none;counter-reset:n}ol.m li{counter-increment:n;position:relative;padding:0 0 2.6mm 9mm;font-size:12pt;border:0;line-height:1.38}ol.m li:before{content:counter(n);position:absolute;left:0;top:.3mm;width:6mm;height:6mm;border-radius:99px;background:var(--to);color:#fff;font:800 10pt/6mm Poppins;text-align:center}
 .rq{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}.rq div{background:var(--ge);border-radius:3mm;padding:2.8mm 3mm;font-size:10.5pt;line-height:1.32}.rq b{display:block;font:800 11pt Poppins;margin-bottom:.6mm}
 .lg ol.m li{font-size:11pt;padding-bottom:1.6mm;line-height:1.3}.lg .rec li{padding-top:.9mm}.lg h3{margin:3.5mm 0 1.5mm}.lg .rq div{font-size:10pt}
+.air{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin-bottom:2.5mm}.air div{background:var(--ti);color:#fff;border-radius:3mm;padding:2.6mm 4mm;font-size:10.5pt}.air b{display:block;font:800 19pt/1.15 Poppins}
 .nut{font-size:10.5pt;color:var(--mu);margin-top:3mm}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:1.7mm 2mm;border-bottom:.3mm solid var(--li);font-size:11.5pt;line-height:1.3}th{font:700 10pt Inter;color:var(--mu)}
 .dia{white-space:nowrap;font:800 12pt Poppins}.dia small{display:block;font:500 9.5pt Inter;color:var(--mu)}
@@ -51,6 +52,14 @@ def page(c, cls="", id="", flow=False, toc=None, out=None):
     """toc=(nível, título) entra no índice; flow: os filhos de .flow passam para a próxima página se não couberem"""
     t = f' data-toc="{toc[0]}|{esc(toc[1])}"' if toc else ""
     return f'<section class="page {cls}" id="{id}"{t}>{c}<div class="pe"><span>Domingo Pronto</span><a href="#indice">Voltar ao índice</a><span class="n"></span></div></section>'
+def como(rc):
+    """Bloco final da receita: reaquecer (padrão), lancheira ou do congelado à airfryer."""
+    cx = lambda *q: '<div class="rq">' + "".join(f"<div><b>{a}</b>{esc(b)}</div>" for a, b in q) + "</div>"
+    if getattr(rc, "air", None):
+        t, m, v, f = rc.air
+        return f'<h3>Do congelado à airfryer <span class="sm" style="font:500 10pt Inter">(direto do freezer, cesto preaquecido por 3 min, em uma camada só)</span></h3><div class="air"><div><b>{t} °C</b>temperatura</div><div><b>{m} min</b>tempo</div></div>' + cx(("Durante", v), ("Está pronto quando", "Dourado por fora e bem quente no meio." + (" Sem partes rosadas por dentro." if "c" in rc.fl else "")), ("Sem airfryer", f + ", direto do congelado."))
+    if getattr(rc, "lanch", None): return '<h3>Do freezer para a lancheira</h3>' + cx(("Para levar", rc.lanch), ("Airfryer", rc.af), ("Micro-ondas", rc.mi))
+    return '<h3>Como reaquecer <span class="sm" style="font:500 10pt Inter">(1 porção, até ficar quente por inteiro)</span></h3>' + cx(("Micro-ondas", rc.mi), ("Airfryer", rc.af), ("Fogão", rc.fg))
 def pg_receita(rc, marca=None):
     selos = ('<span class="selo">sem glúten</span>' if rc.sg else "") + ('<span class="selo">sem lactose</span>' if rc.sl else "") + ('<span class="selo">sem carne</span>' if rc.veg else "")
     kc, p, c, g = rc.nut
@@ -61,7 +70,7 @@ def pg_receita(rc, marca=None):
     <div class="rec"><div><h3 style="margin-top:0">Ingredientes</h3><ul>{''.join(f'<li>{esc(x.txt())}</li>' for x in rc.ing if not (x.k=='agua' and x.nota!='morna' and x.nota!='quente' and x.g>=1200))}</ul></div>
     <div><h3 style="margin-top:0">Modo de preparo</h3><ol class="m">{''.join(f'<li>{esc(t)}</li>' for *_, t in rc.modo)}</ol></div></div>
     <h3>Como congelar</h3><p>{esc(rc.cong)} Validade no freezer a -18 °C: <b>{esc(rc.val)}</b>.</p>
-    <h3>Como reaquecer <span class="sm" style="font:500 10pt Inter">(1 porção, até ficar quente por inteiro)</span></h3><div class="rq"><div><b>Micro-ondas</b>{esc(rc.mi)}</div><div><b>Airfryer</b>{esc(rc.af)}</div><div><b>Fogão</b>{esc(rc.fg)}</div></div>
+    {como(rc)}
     <p class="nut">Valor nutricional aproximado por {'unidade' if rc.un=='unidades' else 'fatia' if rc.un=='fatias' else 'porção'} (base TACO): <b>{round(kc/5)*5} kcal</b> · proteína {p:.0f} g · carboidrato {c:.0f} g · gordura {g:.0f} g</p>{dica}""", id=f"r-{rc.id}", toc=(2, rc.nome), cls="lg" if len(rc.modo) > 7 or sum(len(t) for *_, t in rc.modo) > 760 else "")
 def gantt(ag, itens):
     D = ag["dur"]; W = 157; x = lambda m: f"{m*W/D:.2f}mm"; num = {rc.id: k for k, (rc, _) in enumerate(itens)}
@@ -113,8 +122,8 @@ def pgs_plano(p, k):
     for w in (0, 1):
         for d in range(7):
             n = w * 7 + d + 1
-            if d < p.dias:
-                it = p.menu[w][d]
+            if d in p.quando:
+                it = p.menu[w][p.quando.index(d)]
                 if len(it) == 2: c = f"<b>{link(it[0])}</b><br><b>{link(it[1])}</b> <span class=sm>(uma para cada pessoa; amanhã, troquem)</span>"
                 else:
                     l = lado(p, it[0]); c = f"<b>{link(it[0])}</b>" + (f"<br><span class=sm>com {' e '.join(l)}</span>" if l else "")
@@ -137,13 +146,13 @@ def pgs_plano(p, k):
             if ING[x]["compra"] == "gosto": v = ["a gosto" if x in t else "–" for t in T]
             l += f'<tr><td><span class="ck"></span>{esc(nm[0].upper()+nm[1:])}</td><td>{v[0]}</td><td>{v[1]}</td></tr>'
         if c == L and "ovo" not in ks and sum(ov): l += f'<tr><td><span class="ck"></span>Ovos (para o ovo mexido)</td><td>{str(ov[0])+" un." if ov[0] else "–"}</td><td>{str(ov[1])+" un." if ov[1] else "–"}</td></tr>'
-        if c == H and sum(sal): l += f'<tr><td><span class="ck"></span>Folhas e legumes para a salada fresca (compre na semana)</td><td>{sal[0]} saladas</td><td>{sal[1]} saladas</td></tr>'
+        if c == H and sum(sal): l += f'<tr><td><span class="ck"></span>Folhas e legumes para a salada fresca (compre na semana)</td>{''.join('<td>'+(f'{z} saladas' if z else '–')+'</td>' for z in sal)}</tr>'
         if l: body += f'<tr><td class="cor" colspan=3>{nome}</td></tr>{l}'
     o.append(page(f'<div class="k">{esc(p.nome)}</div><h2>Lista de compras por corredor</h2><p class="sm">Uma coluna para cada domingo. Os secos você pode comprar de uma vez; carnes e verduras, compre perto de cada domingo. Pesos já arredondados para cima.</p><table class="flow"><tr><th style="width:92mm">Item</th><th>Domingo 1</th><th>Domingo 2</th></tr>{body}</table>', id=f"l-{p.id}", toc=(2, "Lista de compras por corredor")))
     # mapa do freezer
     for w in (0, 1):
-        dias = [(w * 7 + d + 1, x) for d, it in enumerate(p.menu[w]) for x in it]
-        nd = p.dias; c1 = w * 7 + 2; c2 = w * 7 + 2 + (nd - 2 + 1) // 2
+        dias = [(w * 7 + p.quando[d] + 1, x) for d, it in enumerate(p.menu[w]) for x in it]
+        nd = p.quando[-1] + 1; c1 = w * 7 + max(2, p.quando[0]); c2 = c1 + (nd - (c1 - w * 7) + 1) // 2
         pq = "2 potes" if p.pessoas == 2 and p.id != "marmita" else f"{p.pessoas} porções" if p.pessoas > 2 else "1 pote"
         pt = lambda n, x: f'<div class="pot"{" style=width:52mm" if p.id == "marmita" else ""}><b>Dia {n}</b>{esc(REC[x].nome)}<br><span class="sm" style="font-size:9pt">{pq}</span></div>'
         g = lambda t, q: f'<div class="gav"><h4>{t}</h4><div class="pots">{"".join(q) or "<span class=sm>vazia</span>"}</div></div>'
@@ -153,7 +162,7 @@ def pgs_plano(p, k):
                 u = p.uso[w].get(rc.id, 0); t = rc.rende * m
                 ac.append(f'<div class="pot s"><b>{esc(rc.nome)}</b>{t} porções{f"<br><span class=sm style=font-size:9pt>{t-u} de reserva</span>" if t>u else ""}</div>')
         o.append(page(f'''<div class="k">{esc(p.nome)} · domingo {w+1}</div><h2>Mapa do freezer</h2><p class="sm">Ordem de consumo: de cima para baixo, do dia menor para o maior. Peixe sempre primeiro.</p>
-        {g("Geladeira (comer nos 2 primeiros dias, sem congelar)",[pt(n,x) for n,x in dias if n<=c1])}{g("Gaveta de cima",[pt(n,x) for n,x in dias if c1<n<=c2])}{g("Gaveta do meio",[pt(n,x) for n,x in dias if n>c2])}{g("Gaveta de baixo: acompanhamentos e reserva",ac) if ac else ""}
+        {g("Geladeira (comer nos 2 primeiros dias, sem congelar)",[pt(n,x) for n,x in dias if n<=c1]) if p.quando[0]<2 else ""}{g("Gaveta de cima",[pt(n,x) for n,x in dias if c1<n<=c2])}{g("Gaveta do meio",[pt(n,x) for n,x in dias if n>c2])}{g("Gaveta de baixo: acompanhamentos e reserva",ac) if ac else ""}
         <div class="box"><b>Só tem o congelador da geladeira?</b> Use sacos próprios para alimentos no lugar dos potes: encha, tire o ar, achate até 2 cm e congele deitados em uma assadeira. Depois de firmes, guarde em pé, como livros: à esquerda os dias {c1+1} a {c2}, no meio {f'os dias {c2+1} a {w*7+nd}' if w*7+nd>c2+1 else f'o dia {c2+1}'} {'e à direita os acompanhamentos' if ac else 'e deixe a direita livre para o gelo'}. Consuma em até 1 mês.</div>''', id=f"m{w+1}-{p.id}", toc=(2, f"Mapa do freezer, domingo {w+1}")))
     return o
 GUIA = [("Esfrie rápido.","Comida pronta não deve ficar fora da geladeira por mais de 2 horas (1 hora em dia muito quente). Divida em potes rasos para esfriar mais depressa."),

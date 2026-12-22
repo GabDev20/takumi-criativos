@@ -2,9 +2,9 @@
 import receitas60
 from base import *
 class Plano:
-    def __init__(s, id, nome, sub, pessoas, refeicao, porcoes, horas, dias, dom, comb, livre="", obs=""):
+    def __init__(s, id, nome, sub, pessoas, refeicao, porcoes, horas, dias, dom, comb, livre="", obs="", quando=None):
         s.id, s.nome, s.sub, s.pessoas, s.refeicao, s.porcoes, s.horas, s.dias, s.dom, s.comb, s.livre, s.obs = id, nome, sub, pessoas, refeicao, porcoes, horas, dias, dom, comb, livre, obs
-        s.ag, s.menu, s.itens = [], [], []
+        s.quando = list(quando or range(dias)); s.ag, s.menu, s.itens = [], [], []
         for w, (mains, sides) in enumerate(dom):
             itens = [(REC[a], m) for a, m in mains + sides]
             P = sum(REC[a].rende * m for a, m in mains); assert P == porcoes, (id, w, P)
