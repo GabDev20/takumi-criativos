@@ -24,17 +24,23 @@ def main():
         for i, (pg, (r, n, l1, l2)) in enumerate(zip(pgs, esp)):
             err = []; pg.on("pageerror", lambda e: err.append(str(e)))
             antes = fluxo(pg, r, i == 1); assert antes == ["PageView"], antes
+            assert pg.inner_text("#agora") and pg.inner_text("#vc")
+            pg.evaluate("sl.value=sl.max;sl.oninput()"); assert "Pronto" in pg.inner_text("#agora"); pg.evaluate("sl.value=30;sl.oninput()")
+            assert pg.evaluate("[...document.querySelectorAll('.bl')].every(b=>b.offsetLeft>=0&&b.offsetLeft+b.offsetWidth<=b.parentNode.offsetWidth+1)")
+            pg.click("#gal button"); pg.wait_for_selector("#zoom[open] img"); pg.click("#zoom button"); assert not pg.evaluate("zoom.open"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
             t = pg.inner_text("#resultado").replace("\xa0", " "); assert f"Seu plano: Domingo Pronto {n}" in t and l1 in t and l2 in t, t[:300]
             assert pg.is_visible("#l3") == (r[2] > 0)
             ev = [c for c in pg.evaluate("fbq.queue.map(a=>[...a])")]; assert ev[-1][1] == "ViewContent" and ev[-1][2]["value"] == 24.9, ev
-            hs = pg.evaluate("[...document.querySelectorAll('a[href*=cakto]')].map(a=>a.href)"); assert len(hs) == 2 and all(h == "https://pay.cakto.com.br/34c8qxy_1524769?utm_source=meta&utm_campaign=teste&fbclid=abc" for h in hs), hs
-            bx = pg.locator("#fixo .cta").bounding_box(); assert bx["y"] + bx["height"] <= 844
+            hs = pg.evaluate("[...document.querySelectorAll('a[href*=cakto]')].map(a=>a.href)"); assert len(hs) == 5 and all(h == "https://pay.cakto.com.br/34c8qxy_1524769?utm_source=meta&utm_campaign=teste&fbclid=abc" for h in hs), hs
+            pg.evaluate("document.getElementById('sec').scrollIntoView()"); pg.wait_for_timeout(600); bx = pg.locator("#fixo .cta").bounding_box(); assert bx["y"] + bx["height"] <= 844 - 40, bx
             if i == 1:
                 pg.wait_for_timeout(500); pg.screenshot(path="../../../q3.png")
                 pg.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')"); pg.wait_for_function("[...document.images].every(i=>i.complete&&i.naturalWidth)")
                 pg.evaluate("document.getElementById('fixo').style.display='none'"); pg.screenshot(path=str(OUT / "quiz/print-mobile.png"), full_page=True); pg.evaluate("document.getElementById('fixo').style.display=''")
-            pg.evaluate("document.querySelectorAll('a[href*=cakto]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()))"); pg.click("#fixo .cta")
+            pg.evaluate("document.querySelectorAll('a[href*=cakto]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()))"); pg.evaluate("document.querySelector('#fixo .cta').click()")
             ev = pg.evaluate("fbq.queue.map(a=>[...a])"); assert [e[1] for e in ev if e[0] == "track"] == ["PageView", "ViewContent", "InitiateCheckout"], ev
+            pg.reload(); pg.wait_for_selector("#resultado:not([hidden])"); assert n in pg.inner_text("#rt"); assert [e[1] for e in pg.evaluate("fbq.queue.map(a=>[...a])") if e[0] == "track"] == ["PageView"]
+            pg.click("#refaz"); pg.wait_for_selector("#ini")
             assert not err, err; print("ok", n, "|", l2)
         # voltar mantém a resposta
         pg = cx.new_page(); pg.goto(URL); pg.click("#ini"); pg.click('.opt[data-i="1"]'); pg.wait_for_function("document.getElementById('cnt').textContent=='2 de 8'"); pg.click("#back"); assert pg.locator(".opt.on").count() == 1; print("ok voltar")

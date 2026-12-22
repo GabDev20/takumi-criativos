@@ -1,6 +1,6 @@
 """Gera out/quiz, out/acesso e out/upsell. Pixel, UTM e tracker vêm de kit-natal/out/lovable/index.html."""
 import json, re, shutil, sys
-import principal; from planos import *; from pdf import FREEZER
+import principal; from planos import *
 from PIL import Image
 KN = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 scr = re.findall(r"<script.*?</script>", KN, re.S); px, utm, ck = scr[0], next(s for s in scr if "window.location.search" in s), next(s for s in scr if "tracker.js" in s)
@@ -22,12 +22,22 @@ for p in PL.values():
             l = [REC[x.strip()].nome.lower() if x.strip() in REC else x.strip() for x in p.comb.get(it[0], "").split("+") if x.strip()]
             m.append([REC[it[0]].nome, "com " + " e ".join(l) if l else ""])
     c = compra(p.itens[0]); l = [f"{ING[k]['nome'].split('|')[0].capitalize()} · {fmtc(k, g)}" for k, g in c.items() if ING[k]["compra"] != "gosto"][:6]
-    D[p.id] = dict(n=NOME[p.id], p=f"{p.porcoes} {'marmitas' if p.id=='marmita' else 'porções'}", h=p.horas, m=m, l=l)
+    # cronograma do 1º domingo: todos os blocos; o texto do passo só nos primeiros 40 minutos (prévia)
+    ag, it = p.ag[0], [r for r, _ in p.itens[0]]; ix = {r.id: k for k, r in enumerate(it)}
+    b = [[x[0], x[1], x[2], int(x[3]), ix[x[5].id] if x[5] else -1] + ([x[4]] if x[0] < 40 and x[3] else []) for x in ag["blocos"] if x[2] in "FSAB" and (x[3] or x[2] != "B")]
+    par = [x[0] for x in b if not x[3] and x[0] >= 20]; todos = {r.id: r for w in p.itens for r, _ in w}.values()
+    D[p.id] = dict(n=NOME[p.id], p=f"{p.porcoes} {'marmitas' if p.id=='marmita' else 'porções'}", h=p.horas, m=m, r=[sum(not r.sg for r in todos), sum(not r.sl for r in todos), len(todos)],
+        o={"casal": ["As 14 porções do domingo dão almoço e jantar por 7 dias.", ""], "familia": ["", "A conta é para 4 pessoas por jantar. Em 5, complete com arroz e salada frescos."],
+           "marmita": ["As 10 marmitas dão 2 semanas de almoço. Você cozinha um domingo sim, outro não.", "As 10 marmitas dão o almoço de segunda a sexta para 2 pessoas. O perfil Família, que também vem no material, cuida do jantar."],
+           "leve": ["As 12 porções dão 12 jantares para uma pessoa.", "As 12 porções dão 6 jantares para 2 pessoas. Para a casa toda, use o perfil Família, que também vem no material."]}[p.id],
+        g=dict(d=ag["dur"], n=[r.nome for r in it], b=b, x=(par[0] + 2 if par else 30)))
 q = OUT / "quiz"; (q / "img").mkdir(parents=True, exist_ok=True)
-for n in ("cronograma", "receita", "lista-de-compras"): Image.open(OUT / f"produto/previa/{n}.png").resize((630, 891), Image.LANCZOS).save(q / f"img/{n}.webp", quality=80, method=6)
-fz = re.search(r"<svg[^>]*>(.*)</svg>", FREEZER, re.S)[1]
+for n in ("cronograma", "lista-de-compras", "mapa-freezer", "receita", "guia"): Image.open(OUT / f"produto/previa/{n}.png").resize((800, 1132), Image.LANCZOS).save(q / f"img/{n}.webp", quality=80, method=6)
+for n, a, c, w in (("freezer", "freezer", (0, 1010, 1536, 2546), 900), ("jantar", "jantar", (0, 740, 1536, 2580), 900), ("montagem", "montagem", (0, 960, 1536, 2112), 800), ("potes", "freezer", (0, 1490, 1536, 2642), 800), ("airfryer", "airfryer", (0, 900, 1536, 2052), 800)):
+    im = Image.open(SRC / f"fotos/{a}.jpg").convert("RGB").crop(c); im.resize((w, round(w * im.height / im.width)), Image.LANCZOS).save(q / f"img/{n}.webp", quality=74, method=6)
+SELOS = [sum(bool(getattr(r, k)) for r in REC.values()) for k in ("sg", "sl", "veg")]
 h = (SRC / "quiz.tpl.html").read_text(encoding="utf-8")
-for a, b in (("<!--PIXEL-->", px2), ("<!--NOSCRIPT-->", ns), ("<!--FREEZER-->", fz), ("/*DADOS*/", json.dumps(D, ensure_ascii=False, separators=(",", ":"))), ("<!--UTM-->", utm2), ("<!--CAKTO-->", ck)): assert a in h; h = h.replace(a, b)
+for a, b in (("<!--PIXEL-->", px2), ("<!--NOSCRIPT-->", ns), ("/*DADOS*/", json.dumps(D, ensure_ascii=False, separators=(",", ":"))), ("/*SELOS*/", json.dumps(SELOS)), ("<!--UTM-->", utm2), ("<!--CAKTO-->", ck)): assert a in h; h = h.replace(a, b)
 (q / "index.html").write_text(h, encoding="utf-8", newline="\n"); print("quiz", len(h.encode()) // 1024, "KB")
 # ---------- acesso e upsell
 CSS = """:root{--cr:#FFF8EE;--ti:#1E2A2F;--to:#C9441F;--sa:#5E8B6A;--li:#EADFCF;--mu:#5D676B}*{margin:0;padding:0;box-sizing:border-box}body{background:var(--cr);color:var(--ti);font:17px/1.55 Inter,system-ui,sans-serif}.w{max-width:32rem;margin:0 auto;padding:36px 18px 60px}.k{font-weight:700;color:var(--to);margin-bottom:6px}h1{font:800 31px/1.18 Poppins,sans-serif;letter-spacing:-.01em;text-wrap:balance;margin-bottom:14px}h2{font:800 21px/1.25 Poppins,sans-serif;margin:32px 0 10px}p{margin-bottom:12px}.f{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px}.f b{font:800 18px/1.3 Poppins,sans-serif;display:block}.f span{color:var(--mu);font-size:15px}.bt{display:block;background:#E8613C;color:#fff;text-decoration:none;text-align:center;font:800 17px/1.2 Poppins,sans-serif;border-radius:14px;padding:17px 12px;margin-top:14px}.bt:focus-visible,a:focus-visible{outline:3px solid var(--sa);outline-offset:2px}.sm{font-size:14px;color:var(--mu)}ol,ul{padding-left:22px}li{margin-bottom:8px}.pr{font:800 44px/1.1 Poppins,sans-serif;margin:6px 0}.nao{display:block;text-align:center;color:var(--ti);padding:16px;margin-top:10px}"""
