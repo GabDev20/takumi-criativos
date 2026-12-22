@@ -1,4 +1,4 @@
-"""6 estáticos (A, B, C em feed 1080x1350 e stories 1080x1920). Uso: python src/estaticos.py
+"""12 estáticos (A a F em feed 1080x1350 e stories 1080x1920). Uso: python src/estaticos.py
 Fotos em src/fotos/ geradas por IA (Google Flow). Stories: nada de texto nos 250 px do topo e da base."""
 import pathlib
 from playwright.sync_api import sync_playwright
@@ -37,9 +37,19 @@ def B(s):
  <h1 class=a data-t style='left:64px;right:64px;top:{y+int(590*k)}px;text-align:center;font-size:{int(86*k)}px'><span style='color:#E8613C'>Domingo Pronto:</span><br>cozinhe 1 vez<br>e congele</h1>
  <div class=a data-t style='left:90px;right:90px;top:{y+int(925*k)}px;background:#E8613C;color:#1E2A2F;border-radius:999px;text-align:center;font:800 {int(50*k)}px/1.2 Poppins;padding:{int(34*k)}px 20px'>Quanto você economiza?<br>Faça o teste</div>
  <div class=a data-t style='left:0;right:0;top:{y+int(1140*k)}px;text-align:center;font:600 34px Inter'>Exemplo ilustrativo.</div>"""
+def painel(n,y,titulo,rod,s,cor):
+    h=590 if s else 340
+    return foto(n,y)+f"<div class=a style='left:0;right:0;top:0;height:{h}px;background:{cor}'></div><h1 class=a data-t style='left:64px;top:{h-268}px;font-size:92px'>{titulo}</h1>"+pe(rod,s)
+def D(s): return painel('airfryer',-90 if s else 150,"Do freezer para<br>a airfryer.","Você cozinhou no domingo.<br><b>Faça o teste de 1 minuto</b>",s,'#FFD9A0')
+def E(s): return painel('montagem',0 if s else 290,"1 domingo.<br>14 porções prontas.","Plano para casal: 7 jantares para 2<br><b>Faça o teste de 1 minuto</b>",s,'#FFF8EE')
+def G(s):
+    y=262 if s else 60; g=150 if s else 128
+    L=(('Forno','assa sozinho','#E8613C'),('Fogão','cozinha ao lado','#F2A65A'),('Airfryer','doura o resto','#DCEFF5'),('Você','porciona e etiqueta','#FFF8EE'))
+    li=''.join(f"<div class=a data-t style='left:64px;right:64px;top:{y+400+i*g}px;height:{g-18}px;border-radius:24px;background:{c};color:#1E2A2F;padding:0 40px;display:flex;align-items:center;justify-content:space-between'><b style='font:800 50px Poppins'>{a}</b><span style='font:600 40px Inter'>{b}</span></div>" for i,(a,b,c) in enumerate(L))
+    return f"<style>body{{background:#1E2A2F}}</style><h1 class=a data-t style='left:64px;top:{y}px;color:#FFF8EE;font-size:96px'>O segredo<br>não é a receita.<br><span style='color:#FFD23F'>É a ordem.</span></h1>"+li+f"<div class=a data-t style='left:64px;right:64px;top:{y+400+4*g+30}px;color:#FFF8EE;font:600 42px/1.4 Poppins'>O domingo, minuto a minuto.<br><b style='color:#FFD23F;font-weight:800'>Faça o teste de 1 minuto</b></div>"
 with sync_playwright() as p:
     b=p.chromium.launch(); L=[]
-    for n,f in(('A-E',A),('B-E',B),('C-E',C)):
+    for n,f in(('A-E',A),('B-E',B),('C-E',C),('D-E',D),('E-E',E),('F-E',G)):
         for tag,h in(('feed',1350),('stories',1920)):
             pg=b.new_page(viewport={'width':1080,'height':h}); tmp=S/'_t.html'
             tmp.write_text(f"<meta charset=utf-8><style>{CSS}body{{width:1080px;height:{h}px}}</style>"+f(h==1920),'utf8')
@@ -49,7 +59,7 @@ with sync_playwright() as p:
             ruim=[x for x in r if x[3]<lim[0] or x[4]>lim[1] or x[1]<40 or x[2]>1040]
             a=O/f'{n}-{tag}.png'; pg.screenshot(path=a); L.append(a); tmp.unlink(); pg.close(); print(a.name,'FORA' if ruim else 'ok',ruim or r)
     b.close()
-im=Image.new('RGB',(6*430+70,800),'#888')
+im=Image.new('RGB',(6*430+70,1580),'#888')
 for i,a in enumerate(L):
-    t=Image.open(a).convert('RGB'); t.thumbnail((420,760)); im.paste(t,(10+i*440,20))
+    t=Image.open(a).convert('RGB'); t.thumbnail((420,760)); im.paste(t,(10+i%6*440,20+i//6*780))
 im.save(O/'contato.png')
