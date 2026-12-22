@@ -41,7 +41,7 @@ CENAS = {
   ("Faz o teste de um minuto. Ele calcula a sua economia e monta o seu plano. Toca em Saiba mais.", [(None, CTA_B)], "O TESTE CALCULA\nA SUA ECONOMIA", "")],
 "C-V": [
   ("Sete da noite. Você chegou cansada, e tá todo mundo com fome.", [(None, C(7646797, 0))], "19H.\nCHEGOU CANSADA.", ""),
-  ("Aí você abre o freezer, pega o pote do dia, e quinze minutinhos na airfryer.", [(None, F("freezer", (.5,.5,1), (.5,.62,.8))), ("pega", F("freezer", (.33,.48,.5), (.33,.48,.4))), ("quinze", F("airfryer", (.5,.5,1), (.5,.55,.82)))], "", ""),
+  ("Aí você abre o freezer, pega o pote do dia, e é só esquentar na airfryer.", [(None, F("freezer", (.5,.5,1), (.5,.62,.8))), ("pega", F("freezer", (.33,.48,.5), (.33,.48,.4))), ("esquentar", F("airfryer", (.5,.5,1), (.5,.55,.82)))], "", ""),
   ("Comida de verdade na mesa. E foi você que fez, lá no domingo.", [(None, F("jantar", (.36,.8,.48), (.36,.8,.4))), ("mesa.", C(20521672, 0, (.5,1,.7)))], "", ""),
   ("Faz o teste, é um minuto, e recebe o seu plano de 14 dias. Toca em Saiba mais.", [(None, CTA_C)], "MONTE O SEU\nDOMINGO PRONTO", "")],
 }

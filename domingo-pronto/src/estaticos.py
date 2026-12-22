@@ -20,9 +20,9 @@ def A(s):
     t="top:268px" if s else "top:46px"
     return foto('freezer',0 if s else 262)+f"<h1 class=a data-t style='left:64px;{t};font-size:98px'>Sua semana<br>inteira cabe aqui.</h1>"+pe("Plano de 14 dias + lista de compras<br><b>Faça o teste de 1 minuto</b>",s)
 def C(s):
-    h=("<h1 class=a data-t style='left:64px;top:262px;font-size:100px'>19h. Jantar pronto<br>em 15 minutos.</h1>" if s else
-       "<h1 class=a data-t style='left:60px;top:44px;font-size:92px'>19h.<br>Jantar<br>pronto em<br>15"+NB+"minutos.</h1>")
-    return foto('jantar',0 if s else 470)+h+(f"<div class='a p' data-t style='left:64px;top:510px;border-radius:26px;padding:26px 34px;font-size:36px'>Você cozinhou no<br>domingo.<br><b>Faça o teste de<br>1{NB}minuto.</b></div>" if s else pe("Você cozinhou no domingo.<br><b>Faça o teste de 1 minuto.</b>",s))
+    h=("<h1 class=a data-t style='left:64px;top:262px;font-size:100px'>19h. O jantar<br>já está feito.</h1>" if s else
+       "<h1 class=a data-t style='left:60px;top:44px;font-size:92px'>19h.<br>O jantar<br>já está<br>feito.</h1>")
+    return foto('jantar',0 if s else 470)+h+(f"<div class='a p' data-t style='left:64px;top:510px;border-radius:26px;padding:26px 34px;font-size:36px'>Você cozinhou no<br>domingo. É só<br>esquentar.<br><b>Faça o teste de<br>1{NB}minuto.</b></div>" if s else pe("Você cozinhou no domingo. É só esquentar.<br><b>Faça o teste de 1 minuto.</b>",s))
 def B(s):
     y=262 if s else 50
     k=1.13 if s else 1.02
