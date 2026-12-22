@@ -29,21 +29,21 @@ F = lambda n, a, b: ("foto", n, a, b)          # a, b = (centro x, centro y, lar
 CTA_A, CTA_B, CTA_C = ("fone", ["quiz", "cronograma", "lista"]), ("fone", ["economia"]), ("fone", ["quiz", "cardapio"])
 CENAS = {
 "A-V": [
-  ("Cozinhe uma vez no domingo e não pense mais em comida até sexta.", [(None, C(35095287, 0)), ("não pense", F("freezer", (.5,.6,1), (.5,.62,.86)))], "COZINHE 1 VEZ.\nCOMA A SEMANA TODA.", ""),
-  ("Escondidinho de frango com purê de mandioquinha: doure o frango com cebola e páprica. Cozinhe a mandioquinha. Desfie, amasse e monte em potes rasos. Porcione morno e cole a etiqueta com a data.",
-   [(None, C(9573584, 0)), ("doure", C(6161934, 1)), ("cebola", C(37490595, 3)), ("Cozinhe", C(37876543, 6, (.78,.5,.55))), ("Desfie,", F("montagem", (.5,.55,1), (.5,.58,.84))), ("Porcione", F("freezer", (.62,.66,.8), (.62,.66,.62))), ("etiqueta", F("freezer", (.33,.655,.42), (.33,.655,.34)))], "", "Receita do plano"),
-  ("O segredo não é a receita, é a ordem: forno, fogão e airfryer trabalhando ao mesmo tempo.", [(None, ("tres",))], "FORNO + FOGÃO +\nAIRFRYER JUNTOS", ""),
-  ("Faça o teste de um minuto e receba o seu plano de 14 dias, com a lista de compras e o passo a passo do domingo. Toque em Saiba mais.", [(None, CTA_A)], "TESTE DE 1 MINUTO →\nSEU PLANO DE 14 DIAS", "")],
+  ("Cozinha uma vez, no domingo, e não pensa mais em comida até sexta.", [(None, C(35095287, 0)), ("não pensa", F("freezer", (.5,.6,1), (.5,.62,.86)))], "COZINHE 1 VEZ.\nCOMA A SEMANA TODA.", ""),
+  ("Olha esse escondidinho de frango com mandioquinha. Doura o frango com cebola e páprica. Cozinha a mandioquinha. Aí é só desfiar, amassar e montar em pote raso. Porciona ainda morno e cola a etiqueta com a data, tá?",
+   [(None, C(9573584, 0)), ("Doura", C(6161934, 1)), ("cebola", C(37490595, 3)), ("Cozinha", C(37876543, 6, (.78,.5,.55))), ("desfiar,", F("montagem", (.5,.55,1), (.5,.58,.84))), ("Porciona", F("freezer", (.62,.66,.8), (.62,.66,.62))), ("etiqueta", F("freezer", (.33,.655,.42), (.33,.655,.34)))], "", "Receita do plano"),
+  ("E o segredo nem é a receita, viu? É a ordem. Forno, fogão e airfryer, tudo ao mesmo tempo.", [(None, ("tres",))], "FORNO + FOGÃO +\nAIRFRYER JUNTOS", ""),
+  ("Faz o teste, leva um minutinho. Você recebe o seu plano de 14 dias, com a lista de compras e o passo a passo do domingo. É só tocar em Saiba mais.", [(None, CTA_A)], "TESTE DE 1 MINUTO →\nSEU PLANO DE 14 DIAS", "")],
 "B-V": [
-  ("Quanto custa a sua semana de delivery? Faz a conta comigo.", [(None, C(34145268, 0))], "QUANTO CUSTA A SUA\nSEMANA DE DELIVERY?", ""),
-  ("Cinco jantares de quarenta e cinco reais: duzentos e vinte e cinco por semana. Quase mil por mês.", [(None, ("conta",))], "", ""),
-  ("Feito em casa, num domingo, a mesma comida custa uma fração disso, e já fica pronta no freezer.", [(None, C(37490595, 3)), ("domingo,", C(6161934, 1)), ("custa", C(6158088, 0)), ("já", F("freezer", (.5,.62,1), (.5,.64,.8)))], "", ""),
-  ("O teste de um minuto calcula a sua economia e monta o seu plano. Toque em Saiba mais.", [(None, CTA_B)], "O TESTE CALCULA\nA SUA ECONOMIA", "")],
+  ("Quanto custa a sua semana de delivery? Vem, faz a conta comigo.", [(None, C(34145268, 0))], "QUANTO CUSTA A SUA\nSEMANA DE DELIVERY?", ""),
+  ("Cinco jantares de quarenta e cinco reais, dá duzentos e vinte e cinco por semana. Por mês? Quase mil.", [(None, ("conta",))], "", ""),
+  ("Agora, feito em casa, num domingo, a mesma comida custa uma fração disso. E já fica pronta no freezer.", [(None, C(37490595, 3)), ("domingo,", C(6161934, 1)), ("custa", C(6158088, 0)), ("já", F("freezer", (.5,.62,1), (.5,.64,.8)))], "", ""),
+  ("Faz o teste de um minuto. Ele calcula a sua economia e monta o seu plano. Toca em Saiba mais.", [(None, CTA_B)], "O TESTE CALCULA\nA SUA ECONOMIA", "")],
 "C-V": [
-  ("Sete da noite, você chegou cansada e todo mundo com fome.", [(None, C(7646797, 0))], "19H.\nCHEGOU CANSADA.", ""),
-  ("Abre o freezer, pega o pote do dia, quinze minutos na airfryer.", [(None, F("freezer", (.5,.5,1), (.5,.62,.8))), ("pega", F("freezer", (.33,.48,.5), (.33,.48,.4))), ("quinze", F("airfryer", (.5,.5,1), (.5,.55,.82)))], "", ""),
-  ("Comida de verdade na mesa, feita por você no domingo.", [(None, F("jantar", (.36,.8,.48), (.36,.8,.4))), ("mesa,", C(20521672, 0, (.5,1,.7)))], "", ""),
-  ("Faça o teste de um minuto e receba o seu plano de 14 dias. Toque em Saiba mais.", [(None, CTA_C)], "MONTE O SEU\nDOMINGO PRONTO", "")],
+  ("Sete da noite. Você chegou cansada, e tá todo mundo com fome.", [(None, C(7646797, 0))], "19H.\nCHEGOU CANSADA.", ""),
+  ("Aí você abre o freezer, pega o pote do dia, e quinze minutinhos na airfryer.", [(None, F("freezer", (.5,.5,1), (.5,.62,.8))), ("pega", F("freezer", (.33,.48,.5), (.33,.48,.4))), ("quinze", F("airfryer", (.5,.5,1), (.5,.55,.82)))], "", ""),
+  ("Comida de verdade na mesa. E foi você que fez, lá no domingo.", [(None, F("jantar", (.36,.8,.48), (.36,.8,.4))), ("mesa.", C(20521672, 0, (.5,1,.7)))], "", ""),
+  ("Faz o teste, é um minuto, e recebe o seu plano de 14 dias. Toca em Saiba mais.", [(None, CTA_C)], "MONTE O SEU\nDOMINGO PRONTO", "")],
 }
 RODAPE = {"B-V": "Valores ilustrativos."}
 
@@ -245,7 +245,7 @@ def monta(nome, voz, saida):
         enc.stdin.write(im.tobytes())
     at.fecha(); enc.stdin.close(); assert enc.wait() == 0, "ffmpeg"
     wav = BROLL/f"{nome}-trilha.wav"; trilha(dur, wav); alvo = saida/f"{nome}.mp4"
-    if tem: au = ["-i", str(mp3), "-filter_complex", "[2:a]aresample=44100,adelay=250:all=1,loudnorm=I=-15:TP=-1.5:LRA=11[vz];[1:a]volume=0.14[tr];[tr][vz]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9:level=0,volume=-1.4dB[a]"]
+    if tem: au = ["-i", str(mp3), "-filter_complex", "[2:a]aresample=44100,adelay=250:all=1,loudnorm=I=-15:TP=-1.5:LRA=11[vz];[1:a]volume=0.14[tr];[tr][vz]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9:level=0[a]"]
     else: au = ["-filter_complex", "[1:a]volume=0.5[a]"]
     subprocess.run(["ffmpeg","-y","-loglevel","error","-i",str(tmp),"-i",str(wav),*au,"-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-ar","44100","-b:a","160k","-t",str(dur),"-movflags","+faststart",str(alvo)], check=True)
     col = 7; lin = -(-len(folhas)//col); fo = Image.new("RGB", (col*280+10, lin*510+10), (40,40,40)); d = ImageDraw.Draw(fo)
